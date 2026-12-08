@@ -99,6 +99,8 @@ async function createOrAppendCustomerOrder(table, { customerSessionId, orderItem
       { new: true }
     );
     if (!order) throw error;
+    // Lost the create race to a concurrent submit: waiters still need the live update.
+    await emitAwaitingConfirmation(order);
     return { order, appended: true };
   }
   await emitAwaitingConfirmation(order);
