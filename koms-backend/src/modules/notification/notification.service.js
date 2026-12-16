@@ -7,6 +7,7 @@ export async function createNotification({ recipient, type, message, relatedOrde
   try {
     getIO().to(`user:${recipient}`).emit('notification:new', notification);
   } catch (err) {
+    console.error(`Failed to emit notification to user:${recipient}`, err.message);
   }
 
   return notification;
