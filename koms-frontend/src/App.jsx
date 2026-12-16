@@ -11,6 +11,7 @@ import WaiterOrdersPage from "./pages/WaiterOrdersPage";
 import KitchenDisplayPage from "./pages/KitchenDisplayPage";
 import CashierPage from "./pages/CashierPage";
 import ReportsPage from "./pages/ReportsPage";
+import OrderHistoryPage from "./pages/OrderHistoryPage";
 import CustomerOrderQueuePage from "./pages/CustomerOrderQueuePage";
 import CustomerOrderPage from "./pages/CustomerOrderPage";
 import Home from "./pages/Home";
@@ -40,6 +41,7 @@ function App() {
           <Route path="/tables" element={<TableManagementPage />} />
           <Route path="/menu" element={<MenuManagementPage />} />
           <Route path="/reports" element={<ReportsPage />} />
+          <Route path="/order-history" element={<OrderHistoryPage />} />
         </Route>
         <Route element={<ProtectedRoute allowedRoles={["waiter"]} />}>
           <Route path="/orders/new" element={<NewOrderPage />} />
