@@ -72,8 +72,14 @@ export const updateProfile = asyncHandler(async (req, res) => {
 
 export const changePassword = asyncHandler(async (req, res) => {
   const { currentPassword, newPassword } = req.body;
-  const user = await User.findById(req.user._id).select('+password');
+  if (!currentPassword || !newPassword) {
+    throw new ApiError(400, 'currentPassword and newPassword are required');
+  }
+  if (typeof newPassword !== 'string' || newPassword.length < 8) {
+    throw new ApiError(400, 'New password must be at least 8 characters');
+  }
 
+  const user = await User.findById(req.user._id).select('+password');
   if (!(await user.comparePassword(currentPassword))) {
     throw new ApiError(401, 'Current password is incorrect');
   }
@@ -87,8 +93,9 @@ export const searchUsers = asyncHandler(async (req, res) => {
   const { q } = req.query;
   if (!q) throw new ApiError(400, "Search query 'q' is required");
 
+  const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const users = await User.find({
-    $or: [{ username: { $regex: q, $options: 'i' } }, { email: { $regex: q, $options: 'i' } }],
+    $or: [{ username: { $regex: escaped, $options: 'i' } }, { email: { $regex: escaped, $options: 'i' } }],
   })
     .select('username email role isActive')
     .limit(10);
