@@ -18,6 +18,7 @@ import Home from "./pages/Home";
 import OccupiedTablePickerPage from "./pages/OccupiedTablePickerPage";
 import CustomerTableOrderPage from "./pages/CustomerTableOrderPage";
 import AppNavigation from "./components/AppNavigation";
+import NotFoundPage from "./pages/NotFoundPage";
 import "./App.css";
 import "./Workspace.css";
 
@@ -54,7 +55,7 @@ function App() {
         <Route element={<ProtectedRoute allowedRoles={["cashier", "owner"]} />}>
           <Route path="/cashier" element={<CashierPage />} />
         </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
   );
