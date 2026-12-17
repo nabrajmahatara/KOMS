@@ -11,6 +11,7 @@ import {
   updateMenuItem,
 } from "../api/menu.api";
 import { getMenuImage, handleImageFallback } from "../utils/menuImage";
+import { toMenuItemForm, toMenuItemPayload } from "../utils/menuItemForm";
 
 const initialItem = {
   name: "",
@@ -35,6 +36,9 @@ function MenuManagementPage() {
   const [editingImageId, setEditingImageId] = useState("");
   const [imageFile, setImageFile] = useState(null);
   const [uploadingImageId, setUploadingImageId] = useState("");
+  const [editingDetailsId, setEditingDetailsId] = useState("");
+  const [detailsForm, setDetailsForm] = useState(initialItem);
+  const [savingDetails, setSavingDetails] = useState(false);
 
   const loadMenu = async () => {
     setLoading(true);
@@ -85,13 +89,7 @@ function MenuManagementPage() {
     try {
       if (!itemForm.imageFile) throw new Error("Choose an item image first.");
       const uploadResponse = await uploadMenuImage(itemForm.imageFile);
-      await createMenuItem({
-        ...itemForm,
-        imageFile: undefined,
-        imageUrl: uploadResponse.data.imageUrl,
-        price: Number(itemForm.price),
-        prepTimeMinutes: Number(itemForm.prepTimeMinutes || 0),
-      });
+      await createMenuItem({ ...toMenuItemPayload(itemForm), imageUrl: uploadResponse.data.imageUrl });
       setItemForm(initialItem);
       await loadMenu();
       setNotice("Menu item and photo saved.");
@@ -116,6 +114,30 @@ function MenuManagementPage() {
       setError(requestError.response?.data?.message || "Unable to update availability.");
     } finally {
       setTogglingId("");
+    }
+  };
+
+  const startEditingDetails = (item) => {
+    setEditingDetailsId(item._id);
+    setDetailsForm(toMenuItemForm(item));
+    setError("");
+    setNotice("");
+  };
+
+  const handleSaveDetails = async (event, item) => {
+    event.preventDefault();
+    setSavingDetails(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await updateMenuItem(item._id, toMenuItemPayload(detailsForm));
+      setItems((previous) => previous.map((current) => (current._id === item._id ? response.data : current)));
+      setEditingDetailsId("");
+      setNotice(`${response.data.name} updated.`);
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Unable to save the item details.");
+    } finally {
+      setSavingDetails(false);
     }
   };
 
@@ -186,7 +208,7 @@ function MenuManagementPage() {
             <h2>Items by category</h2>
             {categories.length === 0 ? <p>No menu items yet.</p> : categories.map((category) => {
               const categoryItems = itemsForCategory(category._id);
-              return <div className="category-group" key={category._id}><h3>{category.name}</h3>{categoryItems.length === 0 ? <p>No items in this category.</p> : <ul className="item-list">{categoryItems.map((item) => <li key={item._id}><img className="menu-thumb" src={getMenuImage(item, category)} alt="" onError={handleImageFallback} /><div><strong>{item.name}</strong><span>NPR {Number(item.price).toFixed(2)} · {item.isAvailable ? "Available" : "Unavailable"}</span></div><button type="button" className="text-button" onClick={() => { setEditingImageId(`item:${item._id}`); setImageFile(null); }}>Replace photo</button><button type="button" className="button secondary" disabled={togglingId === item._id} onClick={() => handleToggleAvailability(item)}>{togglingId === item._id ? "Updating..." : item.isAvailable ? "Mark unavailable" : "Mark available"}</button>{editingImageId === `item:${item._id}` && <form className="image-url-editor" onSubmit={(event) => { event.preventDefault(); void saveImage("item", item._id); }}><MenuImageInput label={`${item.name} image file`} file={imageFile} onChange={setImageFile} />{error && <p className="error" role="alert">{error}</p>}{imageFile && <small className="file-selected">Ready: {imageFile.name}</small>}<button className="button secondary" type="submit" disabled={!imageFile || uploadingImageId === `item:${item._id}`}>{uploadingImageId === `item:${item._id}` ? "Uploading..." : "Upload photo"}</button></form>}</li>)}</ul>}</div>;
+              return <div className="category-group" key={category._id}><h3>{category.name}</h3>{categoryItems.length === 0 ? <p>No items in this category.</p> : <ul className="item-list">{categoryItems.map((item) => <li key={item._id}><img className="menu-thumb" src={getMenuImage(item, category)} alt="" onError={handleImageFallback} /><div><strong>{item.name}</strong><span>NPR {Number(item.price).toFixed(2)}{item.prepTimeMinutes > 0 && ` · ${item.prepTimeMinutes} min`} · {item.isAvailable ? "Available" : "Unavailable"}</span></div><button type="button" className="text-button" onClick={() => startEditingDetails(item)}>Edit details</button><button type="button" className="text-button" onClick={() => { setEditingImageId(`item:${item._id}`); setImageFile(null); }}>Replace photo</button><button type="button" className="button secondary" disabled={togglingId === item._id} onClick={() => handleToggleAvailability(item)}>{togglingId === item._id ? "Updating..." : item.isAvailable ? "Mark unavailable" : "Mark available"}</button>{editingImageId === `item:${item._id}` && <form className="image-url-editor" onSubmit={(event) => { event.preventDefault(); void saveImage("item", item._id); }}><MenuImageInput label={`${item.name} image file`} file={imageFile} onChange={setImageFile} />{error && <p className="error" role="alert">{error}</p>}{imageFile && <small className="file-selected">Ready: {imageFile.name}</small>}<button className="button secondary" type="submit" disabled={!imageFile || uploadingImageId === `item:${item._id}`}>{uploadingImageId === `item:${item._id}` ? "Uploading..." : "Upload photo"}</button></form>}{editingDetailsId === item._id && <form className="form-grid item-details-editor" aria-label={`Edit ${item.name}`} onSubmit={(event) => handleSaveDetails(event, item)}><label>Name<input value={detailsForm.name} onChange={(event) => setDetailsForm({ ...detailsForm, name: event.target.value })} required /></label><label>Price<input type="number" min="0" step="0.01" value={detailsForm.price} onChange={(event) => setDetailsForm({ ...detailsForm, price: event.target.value })} required /></label><label>Category<select value={detailsForm.category} onChange={(event) => setDetailsForm({ ...detailsForm, category: event.target.value })} required>{categories.map((option) => <option key={option._id} value={option._id}>{option.name}</option>)}</select></label><label>Prep time (minutes)<input type="number" min="0" value={detailsForm.prepTimeMinutes} onChange={(event) => setDetailsForm({ ...detailsForm, prepTimeMinutes: event.target.value })} /></label><label className="full-width">Description<textarea value={detailsForm.description} onChange={(event) => setDetailsForm({ ...detailsForm, description: event.target.value })} /></label><div className="full-width item-details-actions"><button className="button" type="submit" disabled={savingDetails}>{savingDetails ? "Saving..." : "Save changes"}</button><button className="button secondary" type="button" disabled={savingDetails} onClick={() => setEditingDetailsId("")}>Cancel</button></div></form>}</li>)}</ul>}</div>;
             })}
           </section>
         </div>
