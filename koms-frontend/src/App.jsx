@@ -11,12 +11,14 @@ import WaiterOrdersPage from "./pages/WaiterOrdersPage";
 import KitchenDisplayPage from "./pages/KitchenDisplayPage";
 import CashierPage from "./pages/CashierPage";
 import ReportsPage from "./pages/ReportsPage";
+import OrderHistoryPage from "./pages/OrderHistoryPage";
 import CustomerOrderQueuePage from "./pages/CustomerOrderQueuePage";
 import CustomerOrderPage from "./pages/CustomerOrderPage";
 import Home from "./pages/Home";
 import OccupiedTablePickerPage from "./pages/OccupiedTablePickerPage";
 import CustomerTableOrderPage from "./pages/CustomerTableOrderPage";
 import AppNavigation from "./components/AppNavigation";
+import NotFoundPage from "./pages/NotFoundPage";
 import "./App.css";
 import "./Workspace.css";
 
@@ -40,6 +42,7 @@ function App() {
           <Route path="/tables" element={<TableManagementPage />} />
           <Route path="/menu" element={<MenuManagementPage />} />
           <Route path="/reports" element={<ReportsPage />} />
+          <Route path="/order-history" element={<OrderHistoryPage />} />
         </Route>
         <Route element={<ProtectedRoute allowedRoles={["waiter"]} />}>
           <Route path="/orders/new" element={<NewOrderPage />} />
@@ -52,7 +55,7 @@ function App() {
         <Route element={<ProtectedRoute allowedRoles={["cashier", "owner"]} />}>
           <Route path="/cashier" element={<CashierPage />} />
         </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
   );

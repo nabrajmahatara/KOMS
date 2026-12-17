@@ -27,6 +27,12 @@ export const updateTable = asyncHandler(async (req, res) => {
   const table = await Table.findById(req.params.id);
   if (!table) throw new ApiError(404, 'Table not found');
   const { name, capacity, status } = req.body;
+  if (status !== undefined && !TABLE_STATUSES.includes(status)) {
+    throw new ApiError(400, `Invalid table status. Must be one of: ${TABLE_STATUSES.join(', ')}`);
+  }
+  if (capacity !== undefined && (!Number.isInteger(capacity) || capacity < 1)) {
+    throw new ApiError(400, 'capacity must be a positive integer');
+  }
   if (name !== undefined) table.name = name;
   if (capacity !== undefined) table.capacity = capacity;
   if (status !== undefined) table.status = status;

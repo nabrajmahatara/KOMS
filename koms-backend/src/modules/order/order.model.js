@@ -12,7 +12,12 @@ const orderItemSchema = new mongoose.Schema(
     nameSnapshot: { type: String, required: true },
     unitPrice: { type: Number, required: true, min: 0 },
     quantity: { type: Number, required: true, min: 1 },
-    notes: { type: String, trim: true, default: '' },
+    notes: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: [200, 'item notes cannot exceed 200 characters'],
+    },
     itemStatus: { type: String, enum: ITEM_STATUSES, default: 'pending' },
   },
   { _id: true }
@@ -28,11 +33,28 @@ const orderSchema = new mongoose.Schema(
         return !(this.source === 'customer' && [AWAITING_CONFIRMATION, 'cancelled'].includes(this.status));
       },
     },
-    items: { type: [orderItemSchema], validate: [(items) => items.length > 0, 'An order needs at least one item'] },
+    items: {
+      type: [orderItemSchema],
+      validate: [
+        {
+          validator: (items) => items.length > 0,
+          message: 'An order needs at least one item',
+        },
+        {
+          validator: (items) => items.length <= 50,
+          message: 'An order cannot have more than 50 items',
+        },
+      ],
+    },
     status: { type: String, enum: ORDER_STATUSES, default: 'pending' },
     source: { type: String, enum: ORDER_SOURCES, default: 'staff', required: true },
     customerSessionId: { type: String, trim: true, default: undefined },
-    rejectionReason: { type: String, trim: true, default: '' },
+    rejectionReason: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: [300, 'rejection reason cannot exceed 300 characters'],
+    },
     priority: { type: String, enum: PRIORITY_VALUES, default: PRIORITIES.NORMAL },
     totalAmount: { type: Number, required: true, default: 0, min: 0 },
   },

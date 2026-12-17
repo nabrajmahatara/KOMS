@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import DashboardStats from "../components/DashboardStats";
 
 function Dashboard() {
   const { user, logout } = useAuth();
@@ -52,6 +53,8 @@ function Dashboard() {
           <Link className="nav-card" to="/cashier">Take payments</Link>
         </nav>
       )}
+
+      {canManageRestaurant && <DashboardStats />}
     </main>
   );
 }

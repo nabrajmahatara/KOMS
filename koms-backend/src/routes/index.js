@@ -6,6 +6,7 @@ import menuRoutes from '../modules/menu/menu.routes.js';
 import orderRoutes from '../modules/order/order.routes.js';
 import reportRoutes from '../modules/report/report.routes.js';
 import publicRoutes from '../modules/public/public.routes.js';
+import feedbackRoutes from '../modules/feedback/feedback.routes.js';
 
 const router = Router();
 
@@ -16,5 +17,6 @@ router.use('/orders', orderRoutes);
 router.use('/reports', reportRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/public', publicRoutes);
+router.use('/feedback', feedbackRoutes);
 
 export default router;
