@@ -33,6 +33,8 @@ input[type=file]::file-selector-button { padding: 8px 12px; border: 1px solid #d
 .menu-thumb { width: 68px; height: 68px; border-color: #dfbcb4; border-radius: 4px; }
 .image-url-editor { flex-basis: 100%; max-width: 660px; padding: 16px; margin-left: 82px; background: #fff8f4; border: 1px solid #dfbcb4; flex-wrap: wrap; align-items: center; }
 .image-url-editor input { flex: 1 1 230px; }
+.item-details-editor { flex-basis: 100%; padding: 16px; border: 1px solid #dfbcb4; border-radius: 6px; background: #fff8f4; }
+.item-list .item-details-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .image-url-editor .button { flex-shrink: 0; }
 .menu-image-input { display: flex; gap: 12px; align-items: center; flex: 1 1 250px; min-width: 0; width: 100%; }
 .menu-image-input > div { flex: 1; min-width: 0; }
