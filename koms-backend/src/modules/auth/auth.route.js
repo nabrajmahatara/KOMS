@@ -2,11 +2,12 @@ import { Router } from 'express';
 import { protect, authorize } from '../../middlewares/auth.middleware.js';
 import { register, login, getMe, updateProfile, changePassword, searchUsers, createStaff, getStaff, deactivateStaff, reactivateStaff } from './auth.controller.js';
 import { ROLES } from '../../constants/roles.js';
+import { authLimiter } from '../../middlewares/rateLimiter.js';
 
 const router = Router();
 
-router.post('/register', register);
-router.post('/login', login);
+router.post('/register', authLimiter, register);
+router.post('/login', authLimiter, login);
 router.post('/create-staff', protect, authorize(ROLES.OWNER, ROLES.MANAGER), createStaff);
 router.get('/staff', protect, authorize(ROLES.OWNER, ROLES.MANAGER), getStaff);
 router.patch('/staff/:id/deactivate', protect, authorize(ROLES.OWNER, ROLES.MANAGER), deactivateStaff);
