@@ -7,6 +7,7 @@ import config from './config/env.js';
 import routes from './routes/index.js';
 import { errorHandler, notFound } from './middlewares/error.middleware.js';
 import { apiLimiter } from './middlewares/rateLimiter.js';
+import requestLogger from './middlewares/requestLogger.js';
 
 const app = express();
 
@@ -30,6 +31,7 @@ app.use('/uploads', express.static(fileURLToPath(new URL('../uploads/', import.m
   setHeaders(res) { res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin'); },
 }));
 app.use(morgan('dev'));
+app.use(requestLogger);
 app.get('/health', (req, res) => res.status(200).json({
   success: true,
   message: 'KOMS API is healthy',
