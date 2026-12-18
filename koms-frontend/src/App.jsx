@@ -19,6 +19,7 @@ import OccupiedTablePickerPage from "./pages/OccupiedTablePickerPage";
 import CustomerTableOrderPage from "./pages/CustomerTableOrderPage";
 import AppNavigation from "./components/AppNavigation";
 import NotFoundPage from "./pages/NotFoundPage";
+import FeedbackPage from "./pages/FeedbackPage";
 import "./App.css";
 import "./Workspace.css";
 
@@ -43,6 +44,7 @@ function App() {
           <Route path="/menu" element={<MenuManagementPage />} />
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/order-history" element={<OrderHistoryPage />} />
+          <Route path="/feedback" element={<FeedbackPage />} />
         </Route>
         <Route element={<ProtectedRoute allowedRoles={["waiter"]} />}>
           <Route path="/orders/new" element={<NewOrderPage />} />
