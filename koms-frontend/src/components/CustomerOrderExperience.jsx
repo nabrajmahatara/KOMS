@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { getPublicMenu } from "../api/public.api";
-import { getMenuImage, handleImageFallback } from "../utils/menuImage";
 import { matchesMenuSearch } from "../utils/menuSearch";
+import MenuItemCard from "./MenuItemCard";
+import CartLine from "./CartLine";
 
 function createCustomerSessionId() {
   const bytes = new Uint8Array(24);
@@ -50,6 +51,8 @@ function CustomerOrderExperience({ tableName, sessionKey, submitOrder, showWelco
   }, [sessionKey, showWelcome]);
 
   const visibleItems = useMemo(() => items.filter((item) => matchesMenuSearch(item, search)), [items, search]);
+  const quantityById = useMemo(() => new Map(cart.map((entry) => [entry.menuItem, entry.quantity])), [cart]);
+  const itemCount = useMemo(() => cart.reduce((count, entry) => count + entry.quantity, 0), [cart]);
   const total = useMemo(() => cart.reduce((sum, entry) => sum + entry.price * entry.quantity, 0), [cart]);
   const addToCart = (item) => {
     setConfirmation("");
@@ -94,11 +97,11 @@ function CustomerOrderExperience({ tableName, sessionKey, submitOrder, showWelco
     <section className="customer-menu" aria-label="Menu">{categories.filter(category => selectedCategory === "all" || selectedCategory === category._id).map((category) => {
       const categoryItems = visibleItems.filter((item) => (typeof item.category === "string" ? item.category : item.category?._id) === category._id);
       if (!categoryItems.length) return null;
-      return <section className="customer-category" key={category._id}><h2>{category.name}</h2><div className="customer-menu-grid">{categoryItems.map((item) => <article className="customer-menu-item" key={item._id}><img className="customer-menu-image" src={getMenuImage(item, category)} alt="" onError={handleImageFallback} /><div><h3>{item.name}</h3>{item.description && <p>{item.description}</p>}{item.prepTimeMinutes > 0 && <small>About {item.prepTimeMinutes} min</small>}</div><footer><strong>NPR {Number(item.price).toFixed(2)}</strong><button type="button" className="button" onClick={() => addToCart(item)}>Add{cart.some(entry => entry.menuItem === item._id) ? ` (${cart.find(entry => entry.menuItem === item._id).quantity})` : ""}</button></footer></article>)}</div></section>;
+      return <section className="customer-category" key={category._id}><h2>{category.name}</h2><div className="customer-menu-grid">{categoryItems.map((item) => <MenuItemCard key={item._id} item={item} category={category} quantity={quantityById.get(item._id)} onAdd={addToCart} />)}</div></section>;
     })}{items.length > 0 && !visibleItems.length && <p>No dishes match &quot;{search.trim()}&quot;. Try another word or clear the search.</p>}{!items.length && <p>No menu items are available right now. Please ask a staff member for help.</p>}</section>
-    <aside id="order-cart" className="customer-cart" aria-label="Your order cart"><div className="section-heading"><h2>Your order</h2><span>{cart.reduce((count, entry) => count + entry.quantity, 0)} items</span></div>{!cart.length ? <p>Your order is empty. Tap <strong>Add</strong> on a menu item to begin.</p> : <ul className="cart-list">{cart.map((entry) => <li key={entry.menuItem}><div className="cart-item-heading"><strong>{entry.name}</strong><button type="button" className="text-button" onClick={() => removeFromCart(entry.menuItem)}>Remove</button></div><label>Quantity<input type="number" inputMode="numeric" min="1" value={entry.quantity} onChange={(event) => updateCart(entry.menuItem, { quantity: Math.max(1, Number(event.target.value) || 1) })} /></label><label>Special request (optional)<textarea value={entry.notes} placeholder="e.g. no onions" onChange={(event) => updateCart(entry.menuItem, { notes: event.target.value })} /></label><span>NPR {(entry.price * entry.quantity).toFixed(2)}</span></li>)}</ul>}<div className="cart-total"><strong>Estimated total</strong><strong>NPR {total.toFixed(2)}</strong></div><button type="button" className="button customer-submit" disabled={!cart.length || submitting} onClick={handleSubmit}>{submitting ? "Sending..." : "Send order to waiter"}</button></aside>
+    <aside id="order-cart" className="customer-cart" aria-label="Your order cart"><div className="section-heading"><h2>Your order</h2><span>{itemCount} {itemCount === 1 ? "item" : "items"}</span></div>{!cart.length ? <p>Your order is empty. Tap <strong>Add</strong> on a menu item to begin.</p> : <ul className="cart-list">{cart.map((entry) => <CartLine key={entry.menuItem} entry={entry} onUpdate={updateCart} onRemove={removeFromCart} />)}</ul>}<div className="cart-total"><strong>Estimated total</strong><strong>NPR {total.toFixed(2)}</strong></div><button type="button" className="button customer-submit" disabled={!cart.length || submitting} onClick={handleSubmit}>{submitting ? "Sending..." : "Send order to waiter"}</button></aside>
     </div>
-    {cart.length > 0 && <a className="mobile-cart-link" href="#order-cart">View your order ({cart.reduce((count, entry) => count + entry.quantity, 0)}) <strong>NPR {total.toFixed(2)}</strong></a>}
+    {cart.length > 0 && <a className="mobile-cart-link" href="#order-cart">View your order ({itemCount}) <strong>NPR {total.toFixed(2)}</strong></a>}
   </main>;
 }
 
