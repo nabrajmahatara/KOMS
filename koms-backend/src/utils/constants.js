@@ -1,0 +1,28 @@
+const ROLES = {
+  OWNER: "owner",
+  MANAGER: "manager",
+  WAITER: "waiter",
+  KITCHEN_STAFF: "kitchen_staff",
+  CASHIER: "cashier",
+};
+
+const TABLE_STATUSES = {
+  AVAILABLE: "available",
+  OCCUPIED: "occupied",
+  RESERVED: "reserved",
+};
+
+const HTTP_STATUS = {
+  OK: 200,
+  CREATED: 201,
+  BAD_REQUEST: 400,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  CONFLICT: 409,
+  UNPROCESSABLE: 422,
+  TOO_MANY_REQUESTS: 429,
+  INTERNAL_ERROR: 500,
+};
+
+module.exports = { ROLES, TABLE_STATUSES, HTTP_STATUS };
