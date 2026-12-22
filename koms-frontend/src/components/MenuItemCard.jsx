@@ -11,7 +11,7 @@ function MenuItemCard({ item, category, quantity, onAdd }) {
       </div>
       <footer>
         <strong>NPR {Number(item.price).toFixed(2)}</strong>
-        <button type="button" className="button secondary" onClick={() => onAdd(item)}>{quantity ? `Add (${quantity})` : "Add"}</button>
+        <button type="button" className="button secondary" aria-label={quantity ? `Add another ${item.name}, ${quantity} in your order` : `Add ${item.name} to your order`} onClick={() => onAdd(item)}>{quantity ? `Add (${quantity})` : "Add"}</button>
       </footer>
     </article>
   );
