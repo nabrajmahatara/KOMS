@@ -4,6 +4,7 @@ import { listTables } from "../api/table.api";
 import { listCategories, listMenuItems } from "../api/menu.api";
 import { createOrder } from "../api/order.api";
 import { getMenuImage, handleImageFallback } from "../utils/menuImage";
+import { ITEM_NOTES_MAX_LENGTH, toCartQuantity } from "../utils/cartInput";
 
 function NewOrderPage() {
   const navigate = useNavigate();
@@ -106,7 +107,7 @@ function NewOrderPage() {
 
         <aside className="panel cart-panel">
           <h2>3. Order cart</h2>
-          {cart.length === 0 ? <p>Your cart is empty.</p> : <ul className="cart-list">{cart.map((entry) => <li key={entry.menuItem}><div className="cart-item-heading"><strong>{entry.name}</strong><button type="button" className="text-button" onClick={() => removeFromCart(entry.menuItem)}>Remove</button></div><label>Quantity<input type="number" min="1" value={entry.quantity} onChange={(event) => updateCartItem(entry.menuItem, { quantity: Math.max(1, Number(event.target.value) || 1) })} /></label><label>Note<textarea placeholder="e.g. no onions" value={entry.notes} onChange={(event) => updateCartItem(entry.menuItem, { notes: event.target.value })} /></label><span>NPR {(entry.price * entry.quantity).toFixed(2)}</span></li>)}</ul>}
+          {cart.length === 0 ? <p>Your cart is empty.</p> : <ul className="cart-list">{cart.map((entry) => <li key={entry.menuItem}><div className="cart-item-heading"><strong>{entry.name}</strong><button type="button" className="text-button" onClick={() => removeFromCart(entry.menuItem)}>Remove</button></div><label>Quantity<input type="number" min="1" step="1" value={entry.quantity} onChange={(event) => updateCartItem(entry.menuItem, { quantity: toCartQuantity(event.target.value) })} /></label><label>Note<textarea maxLength={ITEM_NOTES_MAX_LENGTH} placeholder="e.g. no onions" value={entry.notes} onChange={(event) => updateCartItem(entry.menuItem, { notes: event.target.value })} /></label><span>NPR {(entry.price * entry.quantity).toFixed(2)}</span></li>)}</ul>}
           <div className="cart-total"><strong>Total</strong><strong>NPR {total.toFixed(2)}</strong></div>
           <button type="button" className="button" disabled={submitting || !selectedTableId || cart.length === 0} onClick={handleSubmit}>{submitting ? "Sending order..." : "Submit order"}</button>
         </aside>
