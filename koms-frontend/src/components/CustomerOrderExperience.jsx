@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { getPublicMenu } from "../api/public.api";
-import { matchesMenuSearch } from "../utils/menuSearch";
+import { getEmptyMenuMessage, matchesMenuSearch } from "../utils/menuSearch";
 import MenuItemCard from "./MenuItemCard";
 import CartLine from "./CartLine";
 
@@ -18,6 +18,8 @@ function getCustomerSessionId(sessionKey) {
   localStorage.setItem(key, sessionId);
   return sessionId;
 }
+
+const getCategoryId = (item) => (typeof item.category === "string" ? item.category : item.category?._id);
 
 function CustomerOrderExperience({ tableName, sessionKey, submitOrder, showWelcome = true }) {
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -51,6 +53,8 @@ function CustomerOrderExperience({ tableName, sessionKey, submitOrder, showWelco
   }, [sessionKey, showWelcome]);
 
   const visibleItems = useMemo(() => items.filter((item) => matchesMenuSearch(item, search)), [items, search]);
+  const selectedCategoryName = selectedCategory === "all" ? "" : categories.find((category) => category._id === selectedCategory)?.name || "";
+  const nothingShown = items.length > 0 && !visibleItems.some((item) => selectedCategory === "all" || getCategoryId(item) === selectedCategory);
   const quantityById = useMemo(() => new Map(cart.map((entry) => [entry.menuItem, entry.quantity])), [cart]);
   const itemCount = useMemo(() => cart.reduce((count, entry) => count + entry.quantity, 0), [cart]);
   const total = useMemo(() => cart.reduce((sum, entry) => sum + entry.price * entry.quantity, 0), [cart]);
@@ -95,10 +99,10 @@ function CustomerOrderExperience({ tableName, sessionKey, submitOrder, showWelco
     </nav>
     <div className="customer-order-layout">
     <section className="customer-menu" aria-label="Menu">{categories.filter(category => selectedCategory === "all" || selectedCategory === category._id).map((category) => {
-      const categoryItems = visibleItems.filter((item) => (typeof item.category === "string" ? item.category : item.category?._id) === category._id);
+      const categoryItems = visibleItems.filter((item) => getCategoryId(item) === category._id);
       if (!categoryItems.length) return null;
       return <section className="customer-category" key={category._id}><h2>{category.name}</h2><div className="customer-menu-grid">{categoryItems.map((item) => <MenuItemCard key={item._id} item={item} category={category} quantity={quantityById.get(item._id)} onAdd={addToCart} />)}</div></section>;
-    })}{items.length > 0 && !visibleItems.length && <p>No dishes match &quot;{search.trim()}&quot;. Try another word or clear the search.</p>}{!items.length && <p>No menu items are available right now. Please ask a staff member for help.</p>}</section>
+    })}{nothingShown && <p>{getEmptyMenuMessage(search, selectedCategoryName)}</p>}{!items.length && <p>No menu items are available right now. Please ask a staff member for help.</p>}</section>
     <aside id="order-cart" className="customer-cart" aria-label="Your order cart"><div className="section-heading"><h2>Your order</h2><span>{itemCount} {itemCount === 1 ? "item" : "items"}</span></div>{!cart.length ? <p>Your order is empty. Tap <strong>Add</strong> on a menu item to begin.</p> : <ul className="cart-list">{cart.map((entry) => <CartLine key={entry.menuItem} entry={entry} onUpdate={updateCart} onRemove={removeFromCart} />)}</ul>}<div className="cart-total"><strong>Estimated total</strong><strong>NPR {total.toFixed(2)}</strong></div><button type="button" className="button customer-submit" disabled={!cart.length || submitting} onClick={handleSubmit}>{submitting ? "Sending..." : "Send order to waiter"}</button></aside>
     </div>
     {cart.length > 0 && <a className="mobile-cart-link" href="#order-cart">View your order ({itemCount}) <strong>NPR {total.toFixed(2)}</strong></a>}
