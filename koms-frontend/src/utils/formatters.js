@@ -34,3 +34,12 @@ export function timeAgo(dateString) {
   if (hours < 24) return `${hours}h ago`;
   return formatDate(dateString);
 }
+
+export function truncate(str, maxLength = 50) {
+  if (!str || str.length <= maxLength) return str || '';
+  return str.slice(0, maxLength - 1) + '\u2026';
+}
+
+export function pluralize(count, singular, plural) {
+  return count === 1 ? singular : (plural || `${singular}s`);
+}
